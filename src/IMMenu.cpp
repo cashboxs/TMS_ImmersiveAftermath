@@ -1,32 +1,10 @@
 #include "IMShared.h"
+#include "RE/S/SendHUDMessage.h"
+#include <format>
 #include "SKSEMenuFramework.h"
-#include "RE/I/ID.h"
 #include "SKSE/API.h"
 #include "SKSE/Events.h"
-
 #include <algorithm>
-#include <array>
-#include <atomic>
-#include <chrono>
-#include <cmath>
-#include <cctype>
-#include <cwchar>
-#include <filesystem>
-#include <fstream>
-#include <memory>
-#include <mutex>
-#include <string>
-#include <string_view>
-#include <thread>
-#include <unordered_set>
-#include <vector>
-
-#include <spdlog/spdlog.h>
-#include <spdlog/sinks/basic_file_sink.h>
-#include <nlohmann/json.hpp>
-
-using namespace std::literals;
-
 
 namespace TMS::IM {
 bool SendRestoreControlEvent()
@@ -94,7 +72,7 @@ namespace Menu
             ImGuiMCP::Spacing();
             if (ImGuiMCP::Button("Restore Player Control")) {
                 const bool sent = SendRestoreControlEvent();
-                RE::DebugNotification(sent ? "IM: restore-control request sent" : "IM: restore-control request failed");
+                RE::SendHUDMessage::ShowHUDMessage(sent ? "IM: restore-control request sent" : "IM: restore-control request failed");
             }
         }
 
@@ -151,7 +129,7 @@ namespace Menu
                 const auto message = fmt::format(
                     "IM bath dialogue: {} lines, {} voices, {} durations",
                     reloadedLines, reloadedVoices, reloadedDurations);
-                RE::DebugNotification(ok ? message.c_str() : "IM bath dialogue: no valid lines");
+                RE::SendHUDMessage::ShowHUDMessage(ok ? message.c_str() : "IM bath dialogue: no valid lines");
             }
             ImGuiMCP::TextDisabled("Data: Data/SKSE/Plugins/TMS_ImmersiveAftermath/BathDialogue.json");
         }
@@ -199,7 +177,7 @@ namespace Menu
                 BathDialogue::Stop();
             }
             ImGuiMCP::TextDisabled("WAV: Data/Sound/TMS_ImmersiveAftermath/BathMusic.wav");
-            ImGuiMCP::TextWrapped("WAV mode: no subtitles or lip sync. Playback stops when bathing ends; uses Windows audio output, not Skyrim voice volume.");
+            ImGuiMCP::TextWrapped("WAV mode: no subtitles or lip sync. Music plays to its natural end after bathing. If startup fails, dialogue is used according to the voice/subtitle settings. Interruption and game transitions stop music.");
             if (useWav && !BathDialogue::WavFileAvailable()) {
                 ImGuiMCP::TextWrapped("BathMusic.wav not found. Place an uncompressed PCM WAV file at the path above.");
             }

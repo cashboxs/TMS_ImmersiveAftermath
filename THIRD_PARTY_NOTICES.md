@@ -1,0 +1,11 @@
+# Third-party notices
+
+I license my original project material under GPL-3.0-only. Third-party material retains its own licenses and attribution.
+
+- CommonLibSSE-NG 12.1.0: https://github.com/alandtse/CommonLibSSE-NG/tree/8ffc2b74af015f837de53cc02b0cb470a15678e4 — GPL-3.0-or-later with upstream additional permissions. I include the GPL, exceptions, historical MIT and hde64 notices in `licenses/CommonLibSSE-NG/`.
+- OpenVR and MinHook/hde64: exact upstream URLs, commits and archive hashes are in `sources/lock.json`; packaging and source modifications are in `ports/commonlibsse-ng/`. I pin registry dependencies through the manifests and vcpkg baseline.
+- I retain inherited package notices from my previous SDK in `licenses/previous-sdk/`. They do not establish the exact versions installed for the final build. Collect the actual installed copyright files for the distributed build, including OpenVR and MinHook.
+- SKSE Menu Framework API by SkyrimThiago/QTR-Modding: https://github.com/QTR-Modding/SKSE-Menu-Framework-3-API (repository license recorded during source preparation: LGPL-2.1); https://www.nexusmods.com/skyrimspecialedition/mods/120352 (header download). I have not yet matched the exact historical header used in my project to a licensed upstream revision. Required path: `src/SKSEMenuFramework.h`; SHA-256: `4dca8c4ec8be278b87858bd7ce9094a36696dd89f44c1b860b2b9e1fcfb1cd78`. I retain the unmodified header in my local build package and omit it from this public candidate pending verification of its provenance and applicable permissions. The current upstream license alone does not establish the license of the historical copy.
+- OStim, OUndress, Papyrus extensions and the authorized third-party Malignis bathing animation remain external runtime assets. I do not include third-party binaries, ESP, audio or animation files in this archive. Original permissions and attribution remain intact.
+
+Before distributing binaries, I must make the complete corresponding source and necessary build inputs available, including actual linked dependency source, modifications and applicable notices. The lock alone is not a complete corresponding-source delivery. The exact menu header license, matching source/permissions and required notices must be verified before public distribution. Earlier releases retain their original permissions.

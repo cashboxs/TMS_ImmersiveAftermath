@@ -40,7 +40,7 @@ namespace TMS::IM {
     namespace BathDialogue {
         bool Load();
         bool Play(RE::Actor* speaker);
-        void Stop();
+        void Stop(bool stopMusic = true);
         std::size_t Count();
         std::size_t VoiceReadyCount();
         std::size_t DurationReadyCount();
@@ -48,10 +48,13 @@ namespace TMS::IM {
         bool WavFileAvailable();
     }
     namespace Menu { void Register(); }
-    namespace ReStripManager {
-        void Begin(RE::Actor*, float, RE::TESObjectREFR*);
+    namespace AftercareManager {
         void Cancel();
-        bool IsActive();
+        bool PrepareOnce(RE::Actor*, int, RE::TESObjectREFR*, RE::TESIdleForm*, float);
+        int PrepareStatus();
+        int PreparedBedStatus(int token);
+        bool BeginMove(RE::Actor*, RE::TESObjectREFR*);
+        int MoveStatus();
     }
     bool RegisterPapyrus(RE::BSScript::IVirtualMachine*);
 }

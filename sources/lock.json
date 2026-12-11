@@ -1,0 +1,26 @@
+[
+  {
+    "name": "ng",
+    "repo": "alandtse/CommonLibSSE-NG",
+    "commit": "8ffc2b74af015f837de53cc02b0cb470a15678e4",
+    "url": "https://codeload.github.com/alandtse/CommonLibSSE-NG/tar.gz/8ffc2b74af015f837de53cc02b0cb470a15678e4",
+    "filename": "ng121-ng-8ffc2b74af015f837de53cc02b0cb470a15678e4.tar.gz",
+    "sha512": "a9024e40778c74ec025647132b59a27a35f5229a1fb6c69caad139b342f0a35588d6fee371e7f9212d84916b7ed98f65eacc595e3f94cc230cb9575834465f77"
+  },
+  {
+    "name": "openvr",
+    "repo": "ValveSoftware/openvr",
+    "commit": "60eb187801956ad277f1cae6680e3a410ee0873b",
+    "url": "https://codeload.github.com/ValveSoftware/openvr/tar.gz/60eb187801956ad277f1cae6680e3a410ee0873b",
+    "filename": "ng121-openvr-60eb187801956ad277f1cae6680e3a410ee0873b.tar.gz",
+    "sha512": "bb85b4705e7095ac65df9969112b2df8930cee7917cc5f14231c5a0ffeed7a73ffa60727fd32f8786a403656f95a3ec0f80bf3ceabc5b8ede964aefb920bc718"
+  },
+  {
+    "name": "hde",
+    "repo": "TsudaKageyu/minhook",
+    "commit": "c3fcafdc10146beb5919319d0683e44e3c30d537",
+    "url": "https://codeload.github.com/TsudaKageyu/minhook/tar.gz/c3fcafdc10146beb5919319d0683e44e3c30d537",
+    "filename": "ng121-hde-c3fcafdc10146beb5919319d0683e44e3c30d537.tar.gz",
+    "sha512": "72eede39e2a0ae5b9024769a9aad3878106526f434268b1cff0c1389a015656905b827449a05a5c16df47aa27cd6e4c28959368b710cc499d8cb9a04c53863a5"
+  }
+]

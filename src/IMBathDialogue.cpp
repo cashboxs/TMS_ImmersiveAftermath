@@ -10,7 +10,6 @@
 #include <chrono>
 #include <cmath>
 #include <cctype>
-#include <cwchar>
 #include <filesystem>
 #include <fstream>
 #include <memory>
@@ -20,7 +19,7 @@
 #include <thread>
 #include <unordered_set>
 #include <vector>
-#include <mmsystem.h>
+#include "IMBathWav.h"
 
 #include <spdlog/spdlog.h>
 #include <spdlog/sinks/basic_file_sink.h>
@@ -392,69 +391,6 @@ namespace BathDialogue
 
         
         
-        std::mutex gBathWavMutex;
-        bool gBathWavOpen{ false };
-
-        bool WavFileAvailable()
-        {
-            std::error_code ec;
-            return std::filesystem::is_regular_file(GameRelativePath(kBathWavRelativePath), ec);
-        }
-
-        void StopBathWav()
-        {
-            std::scoped_lock lock(gBathWavMutex);
-            if (!gBathWavOpen) {
-                return;
-            }
-            mciSendStringW(L"stop TMSIMBathMusic", nullptr, 0, nullptr);
-            mciSendStringW(L"close TMSIMBathMusic", nullptr, 0, nullptr);
-            gBathWavOpen = false;
-            spdlog::debug("Bath WAV stopped");
-        }
-
-        bool PlayBathWav()
-        {
-            if (!Settings::gVoiceEnabled.load()) {
-                spdlog::debug("Bath WAV skipped: bath voice disabled");
-                return false;
-            }
-            const auto audioFile = GameRelativePath(kBathWavRelativePath);
-            std::error_code ec;
-            if (!std::filesystem::is_regular_file(audioFile, ec)) {
-                spdlog::warn("Bath WAV missing: '{}'", audioFile.string());
-                return false;
-            }
-            
-            const std::wstring filename = std::filesystem::absolute(audioFile, ec).wstring();
-            if (ec || filename.find(L'"') != std::wstring::npos) {
-                spdlog::warn("Bath WAV invalid path: '{}'", audioFile.string());
-                return false;
-            }
-            std::scoped_lock lock(gBathWavMutex);
-            if (gBathWavOpen) {
-                mciSendStringW(L"stop TMSIMBathMusic", nullptr, 0, nullptr);
-                mciSendStringW(L"close TMSIMBathMusic", nullptr, 0, nullptr);
-                gBathWavOpen = false;
-            }
-            const std::wstring command = L"open \"" + filename + L"\" type waveaudio alias TMSIMBathMusic";
-            const MCIERROR openResult = mciSendStringW(command.c_str(), nullptr, 0, nullptr);
-            if (openResult != 0) {
-                spdlog::warn("Bath WAV open failed: '{}' MCI={}", audioFile.string(), openResult);
-                return false;
-            }
-            gBathWavOpen = true;
-            const MCIERROR playResult = mciSendStringW(L"play TMSIMBathMusic from 0", nullptr, 0, nullptr);
-            if (playResult != 0) {
-                mciSendStringW(L"close TMSIMBathMusic", nullptr, 0, nullptr);
-                gBathWavOpen = false;
-                spdlog::warn("Bath WAV play failed: MCI={}", playResult);
-                return false;
-            }
-            spdlog::info("Bath WAV started: '{}' (no lip sync, no subtitles)", audioFile.string());
-            return true;
-        }
-
         struct VoiceGuardState
         {
             RE::ActorHandle actorHandle;
@@ -466,34 +402,6 @@ namespace BathDialogue
         std::mutex gVoiceMutex;
         VoiceGuardState gVoiceGuard;
         std::uint64_t gVoiceGeneration{ 0 };
-
-        static void CompileAndRunImpl(
-            RE::Script* a_script,
-            RE::ScriptCompiler* a_compiler,
-            RE::COMPILER_NAME a_name,
-            RE::TESObjectREFR* a_target)
-        {
-            using func_t = decltype(CompileAndRunImpl);
-            static REL::Relocation<func_t> function{
-                REL::RelocationID(
-                    21416,
-                    REL::Module::get().version().patch() < 1130 ? 21890 : 441582)
-            };
-            function(a_script, a_compiler, a_name, a_target);
-        }
-
-        static void CompileAndRun(RE::Script* a_script, RE::TESObjectREFR* a_target)
-        {
-            if (!a_script) {
-                return;
-            }
-            RE::ScriptCompiler compiler;
-            CompileAndRunImpl(
-                a_script,
-                std::addressof(compiler),
-                RE::COMPILER_NAME::kSystemWindowCompiler,
-                a_target);
-        }
 
         void ReleaseVoiceGuard(std::uint64_t a_generation)
         {
@@ -571,7 +479,7 @@ namespace BathDialogue
                 return false;
             }
 
-            a_speaker->PauseCurrentDialogue();
+            a_speaker->StopCurrentDialogue();
 
             auto* factory = RE::IFormFactory::GetConcreteFormFactoryByType<RE::Script>();
             auto* script = factory ? factory->Create() : nullptr;
@@ -581,7 +489,7 @@ namespace BathDialogue
             }
 
             script->SetCommand("SpeakSound \"" + a_line.voicePath + "\"");
-            CompileAndRun(script, a_speaker);
+            script->CompileAndRun(a_speaker);
             delete script;
 
             ArmVoiceGuard(a_speaker, a_line.durationSeconds);
@@ -638,8 +546,14 @@ namespace BathDialogue
             }
 
             if (Settings::gUseBathWav.load()) {
-                
-                return PlayBathWav();
+                if (!Settings::gVoiceEnabled.load()) {
+                    spdlog::debug("Bath WAV skipped: bath voice disabled");
+                    return false;
+                }
+                if (PlayBathWav()) {
+                    return true;
+                }
+                spdlog::warn("Bath WAV startup failed; falling back to existing bath dialogue");
             }
 
             if (!Settings::gSubtitleEnabled.load() && !Settings::gVoiceEnabled.load()) {
@@ -751,7 +665,7 @@ namespace BathDialogue
             return true;
         }
 
-        void Stop()
+        void Stop(bool stopMusic)
         {
             std::uint64_t cancelledGeneration = 0;
             SequenceState previousState = SequenceState::kIdle;
@@ -768,7 +682,9 @@ namespace BathDialogue
 
             SubtitleUI::Hide("BathStop");
             StopVoice();
-            StopBathWav();
+            if (stopMusic) {
+                StopBathWav();
+            }
             if (previousState == SequenceState::kRunning) {
                 spdlog::info("Bath sequence stopped");
             }

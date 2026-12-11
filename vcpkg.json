@@ -1,9 +1,11 @@
 {
-  "$schema": "https://raw.githubusercontent.com/microsoft/vcpkg-tool/main/docs/vcpkg.schema.json",
   "name": "tms-immersive-aftermath",
-  "version-string": "3.0.1",
+  "version-string": "4.0.7.0",
+  "license": "GPL-3.0-only",
   "dependencies": [
     "commonlibsse-ng",
-    "nlohmann-json"
-  ]
+    "nlohmann-json",
+    "spdlog"
+  ],
+  "description": "SKSE native aftercare support for Immersive Aftermath."
 }

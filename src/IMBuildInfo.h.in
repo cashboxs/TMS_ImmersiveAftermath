@@ -1,0 +1,19 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (c) 2026 cashboxs (original project material only)
+// TMS project material. GPLv3 Section 7 terms: see ADDITIONAL_TERMS.md.
+// Third-party material retains its own terms; see THIRD_PARTY_NOTICES.md.
+
+#pragma once
+
+#include <REL/Version.h>
+
+namespace TMS::PluginInfo
+{
+    inline constexpr char kName[] = "TMS_ImmersiveAftermath";
+    inline constexpr char kAuthor[] = "@TMS_AUTHOR@";
+    inline constexpr char kBuildVersion[] = "@IM_BUILD_VERSION@";
+    static_assert(sizeof(kBuildVersion) > 1, "IM build version must not be empty");
+    inline constexpr REL::Version kVersion{
+        @TMS_ImmersiveAftermath_VERSION_MAJOR@, @TMS_ImmersiveAftermath_VERSION_MINOR@, @TMS_ImmersiveAftermath_VERSION_PATCH@, @TMS_ImmersiveAftermath_VERSION_TWEAK@
+    };
+}

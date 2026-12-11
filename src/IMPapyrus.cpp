@@ -1,52 +1,30 @@
 #include "IMShared.h"
-#include "SKSEMenuFramework.h"
-#include "RE/I/ID.h"
-#include "SKSE/API.h"
-#include "SKSE/Events.h"
-
-#include <algorithm>
-#include <array>
-#include <atomic>
-#include <chrono>
-#include <cmath>
-#include <cctype>
-#include <cwchar>
-#include <filesystem>
-#include <fstream>
-#include <memory>
-#include <mutex>
-#include <string>
-#include <string_view>
-#include <thread>
-#include <unordered_set>
-#include <vector>
-
-#include <spdlog/spdlog.h>
-#include <spdlog/sinks/basic_file_sink.h>
-#include <nlohmann/json.hpp>
-
-using namespace std::literals;
-
+#include "IMRedressCapture.h"
 
 namespace TMS::IM {
-    void BeginPostEndReStrip(
-        RE::StaticFunctionTag*,
-        RE::Actor* a_actor,
-        float a_durationSeconds,
-        RE::TESObjectREFR* a_moveTarget)
-    {
-        ReStripManager::Begin(a_actor, a_durationSeconds, a_moveTarget);
-    }
-
     void CancelPostEndReStrip(RE::StaticFunctionTag*)
     {
-        ReStripManager::Cancel();
+        AftercareManager::Cancel();
     }
 
-    bool IsPostEndReStripActive(RE::StaticFunctionTag*)
-    {
-        return ReStripManager::IsActive();
+    bool IsP2Claimed(RE::StaticFunctionTag*, int token) { return RedressCapture::IsClaimed(token); }
+
+    int ArmP3aRedress(RE::StaticFunctionTag*, std::vector<RE::TESForm*> originalForms,
+        RE::TESObjectARMO* body, RE::TESObjectARMO* hands, RE::TESObjectARMO* feet, RE::TESObjectARMO* head) {
+        return RedressCapture::Arm(originalForms, body, hands, feet, head);
     }
+    std::vector<RE::TESObjectARMO*> ClaimP2Redress(RE::StaticFunctionTag*, int token) { return RedressCapture::Claim(token); }
+    void FinishP2Redress(RE::StaticFunctionTag*, int token) { RedressCapture::Finish(token); }
+
+    bool IsP3SceneActive(RE::StaticFunctionTag*) { return RedressCapture::SceneActive(); }
+    bool PrepareP3a(RE::StaticFunctionTag*, RE::Actor* actor, int token, RE::TESObjectREFR* target,
+        RE::TESIdleForm* idle, float maxDistance) {
+        return AftercareManager::PrepareOnce(actor, token, target, idle, maxDistance);
+    }
+    int GetP3PrepareStatus(RE::StaticFunctionTag*) { return AftercareManager::PrepareStatus(); }
+    int GetP3aBedStatus(RE::StaticFunctionTag*, int token) { return AftercareManager::PreparedBedStatus(token); }
+    bool BeginP3Move(RE::StaticFunctionTag*, RE::Actor* actor, RE::TESObjectREFR* target) { return AftercareManager::BeginMove(actor, target); }
+    int GetP3MoveStatus(RE::StaticFunctionTag*) { return AftercareManager::MoveStatus(); }
 
     bool GetEnableIM(RE::StaticFunctionTag*)
     {
@@ -93,9 +71,9 @@ namespace TMS::IM {
         return BathDialogue::Play(a_actor);
     }
 
-    void StopBathDialogue(RE::StaticFunctionTag*)
+    void StopBathDialogue(RE::StaticFunctionTag*, bool a_stopMusic)
     {
-        BathDialogue::Stop();
+        BathDialogue::Stop(a_stopMusic);
     }
 
     bool ReloadBathDialogue(RE::StaticFunctionTag*)
@@ -103,8 +81,7 @@ namespace TMS::IM {
         return BathDialogue::Load();
     }
 
-
-bool RegisterPapyrus(RE::BSScript::IVirtualMachine* a_vm)
+    bool RegisterPapyrus(RE::BSScript::IVirtualMachine* a_vm)
     {
         if (!a_vm) {
             spdlog::error("RegisterPapyrus failed: VM is null");
@@ -112,9 +89,17 @@ bool RegisterPapyrus(RE::BSScript::IVirtualMachine* a_vm)
         }
 
         constexpr auto cls = "TMS_IANativeUtils";
-        a_vm->RegisterFunction("BeginPostEndReStrip", cls, BeginPostEndReStrip);
         a_vm->RegisterFunction("CancelPostEndReStrip", cls, CancelPostEndReStrip);
-        a_vm->RegisterFunction("IsPostEndReStripActive", cls, IsPostEndReStripActive);
+        a_vm->RegisterFunction("IsP2Claimed", cls, IsP2Claimed);
+        a_vm->RegisterFunction("ArmP3aRedress", cls, ArmP3aRedress);
+        a_vm->RegisterFunction("ClaimP2Redress", cls, ClaimP2Redress);
+        a_vm->RegisterFunction("FinishP2Redress", cls, FinishP2Redress);
+        a_vm->RegisterFunction("IsP3SceneActive", cls, IsP3SceneActive);
+        a_vm->RegisterFunction("PrepareP3a", cls, PrepareP3a);
+        a_vm->RegisterFunction("GetP3PrepareStatus", cls, GetP3PrepareStatus);
+        a_vm->RegisterFunction("GetP3aBedStatus", cls, GetP3aBedStatus);
+        a_vm->RegisterFunction("BeginP3Move", cls, BeginP3Move);
+        a_vm->RegisterFunction("GetP3MoveStatus", cls, GetP3MoveStatus);
         a_vm->RegisterFunction("GetEnableIM", cls, GetEnableIM);
         a_vm->RegisterFunction("GetBathAnimationMode", cls, GetBathAnimationMode);
         a_vm->RegisterFunction("GetEnableSleepBranch", cls, GetEnableSleepBranch);

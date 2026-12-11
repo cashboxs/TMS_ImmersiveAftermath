@@ -1,40 +1,21 @@
 #include "IMShared.h"
-#include "SKSEMenuFramework.h"
-#include "RE/I/ID.h"
+#include "IMRedressHook.h"
 #include "SKSE/API.h"
-#include "SKSE/Events.h"
-
-#include <algorithm>
-#include <array>
-#include <atomic>
-#include <chrono>
-#include <cmath>
-#include <cctype>
-#include <cwchar>
-#include <filesystem>
-#include <fstream>
-#include <memory>
-#include <mutex>
-#include <string>
-#include <string_view>
-#include <thread>
-#include <unordered_set>
-#include <vector>
-
-#include <spdlog/spdlog.h>
-#include <spdlog/sinks/basic_file_sink.h>
-#include <nlohmann/json.hpp>
-
-using namespace std::literals;
-
+#include "IMBuildInfo.h"
 
 using namespace TMS::IM;
 
-SKSEPluginLoad(const SKSE::LoadInterface* skse)
+SKSE_PLUGIN_LOAD(const SKSE::LoadInterface* skse)
 {
-    SKSE::Init(skse);
+    if (!skse || skse->IsEditor()) {
+        return false;
+    }
+    SKSE::Init(skse, { .log = false });
     InitLogger();
-    spdlog::info("Plugin load begin");
+    spdlog::info("{} v{} build={} loading runtime={} skseRuntime={} kind={} SKSE={} NG=12.1.0",
+        TMS::PluginInfo::kName, TMS::PluginInfo::kVersion.string(), TMS::PluginInfo::kBuildVersion,
+        REL::Module::get().version().string(), skse->RuntimeVersion().string(),
+        REL::Module::IsVR() ? "VR" : (REL::Module::IsAE() ? "AE" : "SE"), REL::Version::unpack(skse->SKSEVersion()).string());
 
     auto* papyrus = SKSE::GetPapyrusInterface();
     if (!papyrus) {
@@ -60,13 +41,16 @@ SKSEPluginLoad(const SKSE::LoadInterface* skse)
             BathDialogue::Load();
             SubtitleUI::Register();
             Menu::Register();
+            RedressHook::Install();
             spdlog::info("Runtime initialized");
             break;
 
         case SKSE::MessagingInterface::kNewGame:
         case SKSE::MessagingInterface::kPreLoadGame:
         case SKSE::MessagingInterface::kPostLoadGame:
-            ReStripManager::Cancel();
+            RedressHook::MarkTransition(message->type == SKSE::MessagingInterface::kNewGame ? "NewGame" :
+                message->type == SKSE::MessagingInterface::kPreLoadGame ? "PreLoadGame" : "PostLoadGame");
+            AftercareManager::Cancel();
             BathDialogue::Stop();
             SubtitleUI::Hide("GameTransition");
             break;

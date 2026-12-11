@@ -1,32 +1,7 @@
 #include "IMShared.h"
-#include "SKSEMenuFramework.h"
-#include "RE/I/ID.h"
-#include "SKSE/API.h"
-#include "SKSE/Events.h"
-
-#include <algorithm>
-#include <array>
-#include <atomic>
-#include <chrono>
-#include <cmath>
-#include <cctype>
-#include <cwchar>
-#include <filesystem>
-#include <fstream>
-#include <memory>
-#include <mutex>
-#include <string>
-#include <string_view>
-#include <thread>
-#include <unordered_set>
-#include <vector>
-
-#include <spdlog/spdlog.h>
-#include <spdlog/sinks/basic_file_sink.h>
-#include <nlohmann/json.hpp>
-
-using namespace std::literals;
-
+#include "RE/S/SendHUDMessage.h"
+#include <exception>
+#include <utility>
 
 namespace TMS::IM {
     std::filesystem::path GameRelativePath(std::string_view a_relative)
@@ -56,7 +31,7 @@ namespace TMS::IM {
             spdlog::info("Logger path='{}'", logDir->string());
             spdlog::info("============================================================");
         } catch (const std::exception&) {
-            RE::DebugNotification("TMS Immersive Aftermath: logger init failed");
+            RE::SendHUDMessage::ShowHUDMessage("TMS Immersive Aftermath: logger init failed");
         }
     }
 

@@ -1,32 +1,8 @@
 #include "IMShared.h"
+#include <format>
 #include "SKSEMenuFramework.h"
-#include "RE/I/ID.h"
-#include "SKSE/API.h"
-#include "SKSE/Events.h"
-
 #include <algorithm>
-#include <array>
-#include <atomic>
-#include <chrono>
-#include <cmath>
-#include <cctype>
-#include <cwchar>
-#include <filesystem>
-#include <fstream>
-#include <memory>
-#include <mutex>
-#include <string>
-#include <string_view>
-#include <thread>
-#include <unordered_set>
-#include <vector>
-
-#include <spdlog/spdlog.h>
-#include <spdlog/sinks/basic_file_sink.h>
-#include <nlohmann/json.hpp>
-
-using namespace std::literals;
-
+#include <utility>
 
 namespace TMS::IM {
 namespace SubtitleUI
